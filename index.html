@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>法律闖關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕快的冒險遊戲，帶一點律師事務所的正經
+   IDEA: 一本案件卷宗；房間是蒐證現場，證據變成卡牌，結局像判決書蓋上朱印
+   PICTURE: 手繪感的套房場景，可點的發光熱點；頂部是時鐘／諮詢費計量
+   COLOUR and TYPE: 卷宗紙白、法院墨綠、朱砂紅；Noto Serif TC 標題＋Noto Sans TC 內文
+   LAYOUT: 單欄、最寬 640px，手機優先，底部固定操作列 */
+:root{color-scheme:light;
+--bg:light-dark(#f4f1e8,#121614);--paper:light-dark(#fffdf7,#1b211e);--ink:light-dark(#1d2421,#e9ede8);
+--mute:light-dark(#5d6762,#9eaaa3);--g:light-dark(#0f4c45,#5cc2ae);--g2:light-dark(#dcebe5,#203a34);
+--red:light-dark(#c8382a,#ff7a66);--line:light-dark(#d9d4c4,#2f3833);--ok:light-dark(#0f6b4f,#6fd6a8);--warn:light-dark(#a2470b,#ffb27a);
+--wall:light-dark(#efe6d3,#2a2f2b);--floor:light-dark(#c9a77c,#4a3d2e);--wood:light-dark(#8a6446,#6b5038)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 110px}
+.hud{position:sticky;top:0;z-index:5;background:#0f4c45;color:#fffdf7;border-radius:0 0 16px 16px;padding:10px 16px;display:flex;gap:12px;align-items:center;margin:-12px -14px 12px}
+.hud b{font:900 22px "Noto Serif TC",serif;white-space:nowrap}
+.hud .lab{font-size:13px;opacity:.85;line-height:1.3}
+.hud .bar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.hud .bar i{display:block;height:100%;background:#ffcfc6;transition:width .4s}
+.hud .bar i.hot{background:#ff7a66}
+h1{font:900 34px/1.1 "Noto Serif TC",serif;margin:8px 0 10px;text-wrap:balance}
+h2{font:900 22px/1.25 "Noto Serif TC",serif;margin:0 0 6px;text-wrap:balance}
+p{margin:.45em 0}.mute{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;color:var(--g);background:var(--g2);border-radius:99px;padding:2px 10px;margin-bottom:8px;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:12px;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--wall)}
+.scene svg{display:block;width:100%;height:auto}
+.hs{cursor:pointer}.hs .ring{fill:none;stroke:var(--red);stroke-width:2.5;animation:pulse 1.6s infinite;transform-box:fill-box;transform-origin:center}
+.hs .dot{fill:#e0301e;stroke:#fff;stroke-width:3}
+.hs .q{font:900 13px sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.hs .pill{fill:#1d2421;opacity:.88}
+.hs .lb{font:700 12px "Noto Sans TC",sans-serif;fill:#fff;text-anchor:middle}
+.hs.done .dot{fill:#7d8a84}.hs.done .ring{display:none}.hs.done .pill{opacity:.55}
+.hs:focus-visible .dot{stroke:#ffd27a;stroke-width:4}
+.coach{position:absolute;inset:0;background:rgba(15,30,26,.72);display:grid;place-items:center;padding:16px;text-align:center;color:#fffdf7;z-index:2}
+.coach h2{color:#fffdf7;font-size:21px}.coach p{font-size:15px;margin:.3em 0 .8em}
+.coach .btn{flex:none;width:auto;padding:0 28px;background:#fffdf7;color:#0f4c45}
+.hint{pointer-events:none}.hint rect{fill:#c8382a}.hint text{font:700 12px "Noto Sans TC",sans-serif;fill:#fff;text-anchor:middle}
+.hint{animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}}
+.go{flex:none;display:inline-flex;align-items:center;gap:4px;background:#c8382a;color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:6px 12px;white-space:nowrap}
+.act{border-width:2px}.act:hover:not([disabled]){background:var(--g2)}
+.act[disabled] .go{background:var(--line);color:var(--mute)}
+#me{transition:transform .7s ease-in-out;pointer-events:none}
+#me .walk .lg1{animation:stp .25s infinite alternate}#me .walk .lg2{animation:stp .25s infinite alternate-reverse}
+@keyframes stp{to{transform:translateY(-3px)}}
+#me .flash{opacity:0;animation:fl 1.1s infinite}@keyframes fl{0%,60%{opacity:0}70%{opacity:.9}100%{opacity:0}}
+#me .glow{animation:gl 1s infinite alternate}@keyframes gl{to{opacity:.5}}
+#me .steam{animation:stm 1.4s infinite}@keyframes stm{0%{opacity:0;transform:translateY(4px)}50%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+#me .fx{animation:bob 0.8s ease-in-out infinite alternate}
+#me .zzz{font:700 13px sans-serif;fill:#0f4c45;animation:stm 2s infinite}
+@keyframes bob{to{transform:translateY(-4px)}}
+.toast{position:absolute;left:10px;right:10px;top:10px;background:rgba(29,36,33,.92);color:#fffdf7;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;transition:opacity .3s;pointer-events:none}
+.toast.w{background:rgba(162,71,11,.94)}.toast:empty{opacity:0}
+@media(prefers-reduced-motion:reduce){#me{transition:none}#me *{animation:none!important}}
+.fld{margin-top:14px}.fld>label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.fld input,.fld textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px var(--g2)}
+.fld textarea{resize:vertical;line-height:1.55}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}.row .d{flex:0 0 122px;padding-inline:8px}
+.row.ck label{flex:1;display:flex;gap:8px;align-items:center}.row.ck input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--g)}
+.x{flex:none;width:40px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:10px}.x:hover{background:var(--g2)}
+.add{border:1.5px dashed var(--g);background:none;color:var(--g);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two .fld{margin-top:14px}
+.stmt{font:700 20px/1.5 "Noto Sans TC",sans-serif;background:#fff;border:2px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;min-height:120px;display:grid;place-items:center;margin:12px 0}
+.twob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bigbtn{min-height:64px;border-radius:14px;border:0;font-size:19px;font-weight:900;color:#fff}
+.bigbtn.f{background:#0f4c45}.bigbtn.e{background:#c8382a}
+.slot{display:block;width:100%;text-align:left;border:2px dashed #c9c3b1;border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
+.slot b{display:block;font-size:16px}.slot small{display:block;color:var(--mute);font-size:13px;line-height:1.45}
+.slot.ok{border:2px solid var(--ok);background:#eef7f2}
+.slot.tgt{border-color:var(--red)}
+.chip2{display:inline-block;background:#0f4c45;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;margin:6px 6px 0 0}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tcard{display:flex;gap:6px;align-items:center;border:2px solid var(--g);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;min-height:44px;text-align:left}
+.tcard svg{width:18px;height:18px;flex:none;color:var(--g)}
+.tcard.sel{background:#0f4c45;color:#fff}.tcard.sel svg{color:#fff}
+.tcard.trap{border-color:var(--warn)}.tcard.trap svg{color:var(--warn)}
+.fold{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f6f3ea}.fold b{display:block;font-size:15px;margin-bottom:2px}
+.fi{font-size:14px;line-height:1.6}.fi.y{color:var(--ok)}.fi.n{color:#a2470b;font-weight:700}
+.ptoast{position:fixed;left:14px;right:14px;bottom:84px;z-index:6;max-width:612px;margin:0 auto;background:#0f6b4f;color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.18)}.ptoast.w{background:#a2470b}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pr{font-style:normal;font-size:12px;font-weight:700;background:#ffd27a;color:#5a3b00;border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.chan .opt{align-items:flex-start}.chan .opt>small{white-space:normal;text-align:right;max-width:40%}
+.reql{margin:0;padding-left:1.2em;font-size:15px}.reql li{margin:4px 0}.reql li.no{color:var(--warn)}
+.scenes{display:grid;gap:10px;margin-top:12px}
+.sc{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border:2px solid var(--g);border-radius:16px;padding:14px;min-height:72px}
+.sc svg{flex:none;width:40px;height:40px;color:var(--g)}
+.sc b{display:block;font-size:17px}.sc span{font-size:14px;color:var(--mute)}
+.sc.lock{border:1.5px dashed var(--line);cursor:default}.sc.lock svg{color:var(--mute)}
+.sc em{margin-left:auto;flex:none;font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--g);color:var(--paper)}
+.sc.lock em{background:var(--line);color:var(--mute)}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.sheet>div{animation:none}.hs .ring{animation:none}}
+.inv{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;margin-top:10px}
+.ev{flex:none;width:108px;min-height:118px;border-radius:12px;background:var(--paper);border:1.5px solid var(--g);padding:8px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:4px}
+.ev svg{width:28px;height:28px;color:var(--g)}
+.ev.trap{border-color:var(--warn)}.ev.trap svg{color:var(--warn)}
+.ev.empty{border-style:dashed;border-color:var(--line);color:var(--mute);justify-content:center;text-align:center}
+.opts{display:grid;gap:10px;margin-top:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;font-size:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.opt small{flex:none;color:var(--mute);font-size:13px;white-space:nowrap}
+.opt:hover:not([disabled]){border-color:var(--g)}
+.opt[disabled]{opacity:.4;cursor:default}
+.opt.card-opt{border-color:var(--g);background:var(--g2)}
+.opt.on{background:var(--g);color:#fffdf7;border-color:var(--g)}
+.box{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-radius:5px;margin-right:10px;vertical-align:-3px}
+.opt.on .box{background:#fffdf7;box-shadow:inset 0 0 0 3px var(--g)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;border-left:4px solid var(--ok);background:var(--g2);font-size:15px}
+.fb.w{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--paper))}
+.chatcard{padding:0;overflow:hidden}
+.chead{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#0f4c45;color:#fffdf7}
+.chead .av{width:38px;height:38px;border:2px solid rgba(255,255,255,.5);border-radius:50%}
+.chead b{display:block;font-size:16px;line-height:1.2}.chead span{font-size:13px;opacity:.8}
+.chat{display:flex;flex-direction:column;gap:10px;padding:16px 12px;background:#eef2ee;height:380px;overflow-y:auto;overscroll-behavior:contain}
+.chat>*{flex:none}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg.L{align-self:flex-start}.msg.C{align-self:flex-end;flex-direction:row-reverse}
+.msg .av{flex:none;width:36px;height:36px}
+.nm{font-size:12px;color:var(--mute);margin:0 4px 3px}.msg.C .nm{text-align:right}
+.bub{padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.5;animation:in .25s ease}
+.L .bub{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.C .bub{background:#0f4c45;color:#fffdf7;border-bottom-right-radius:5px}
+.evc{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;opacity:.85;margin-bottom:2px}.evc svg{width:14px;height:14px}
+.note{align-self:center;font-size:13px;line-height:1.45;background:var(--g2);color:var(--g);border-radius:10px;padding:6px 12px;max-width:92%;text-align:center}
+.note.w{background:#fbe8dc;color:#8a3a08}
+.typing{display:flex;gap:4px;padding:14px 16px}.typing i{width:7px;height:7px;border-radius:50%;background:#9aa3a8;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.reply{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.rl{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.rl span{color:var(--red);font-variant-numeric:tabular-nums}
+.bubble b{color:var(--g)}
+.timer{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,14,12,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--paper);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+.dock>div{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:50px;border:0;border-radius:14px;background:var(--g);color:#fffdf7;font-weight:700;font-size:17px}
+.btn.ghost{background:var(--paper);color:var(--g);border:1.5px solid var(--g)}
+.btn[disabled]{opacity:.35;cursor:default}
+.verdict{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:22px 18px;margin-top:12px;box-shadow:6px 6px 0 var(--g2)}
+.seal{position:absolute;right:14px;top:14px;border:3px solid var(--red);color:var(--red);font:900 15px/1.2 "Noto Serif TC",serif;padding:6px 8px;border-radius:8px;transform:rotate(9deg);text-align:center;background:var(--paper)}
+.verdict h2{padding-right:84px;font-size:24px}
+.money{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0;font-size:15px}
+.money span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.money .tot{font-weight:900;border-top:1px solid var(--line);padding-top:6px;font-size:18px}
+.coll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.coll div{border-radius:10px;border:1.5px dashed var(--line);padding:8px 4px;text-align:center;font-size:12px;line-height:1.3;color:var(--mute);min-height:56px;display:grid;place-items:center}
+.coll div.got{border:1.5px solid var(--red);color:var(--red);font-weight:700}
+.file dl{margin:8px 0 0;display:grid;gap:10px}.file dt{font-size:13px;color:var(--mute);font-weight:700}.file dd{margin:0;font-size:15px}
+.file ul{margin:2px 0 0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hud" id="hud"></div>
+<main id="main"></main>
+<p class="mute" style="margin-top:16px">示範用的虛構案例；費用、期間與結果為簡化的遊戲設定，實際以法院與區公所公告為準，不構成法律意見。</p>
+</div>
+<div class="dock"><div id="dock"></div></div>
+<div id="sheet"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LIMIT=50,START=17*60+10,FEE=2000,CMAX=30;
+const ICON={
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+ ppl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>'
+};
+const ITEMS={
+ lineX:{t:"完整 LINE 報修對話（匯出檔）",i:"chat"},
+ lineS:{t:"LINE 報修截圖",i:"chat"},
+ pay:{t:"押金匯款紀錄",i:"cash"},
+ lease:{t:"租賃契約正本",i:"doc"},
+ bath:{t:"壁癌與漏水水管照片",i:"cam"},
+ photos:{t:"全室點交照片（含時間）",i:"cam"},
+ witness:{t:"鄰居證詞：之前就漏水",i:"ppl"},
+ ig:{t:"罵房東的 IG 限動",i:"warn",trap:1}
+};
+const SPOTS=[
+ {k:"phone",n:"手機",x:178,y:140,acts:[
+   {k:"lineX",t:"匯出完整 LINE 報修對話",m:10,r:"對話含日期與前後文，3/12 你傳的漏水照片也在裡面。"},
+   {k:"lineS",t:"快速截圖 LINE 報修訊息",m:5,r:"省時間，但截圖容易被質疑剪接。"},
+   {k:"pay",t:"從網銀找押金匯款紀錄",m:5,r:"找到了：2025/10/01 轉帳 24,000 元給房東。"},
+   {k:"ig",t:"發 IG 限動痛罵房東",m:10,r:"發完很爽……但點名罵人可能惹上妨害名譽的麻煩。"}]},
+ {k:"drawer",n:"抽屜",x:226,y:190,acts:[{k:"lease",t:"翻出租賃契約正本",m:5,r:"契約寫明押金 24,000 元，退租時無息返還。"}]},
+ {k:"bath",n:"浴室",x:310,y:110,acts:[{k:"bath",t:"拍下壁癌與漏水的水管",m:10,r:"拍到水管接頭鏽蝕滲水，壁癌就在正後方。"}]},
+ {k:"room",n:"整個房間",x:205,y:60,acts:[{k:"photos",t:"逐一拍下各角落的現況",m:15,r:"地板、牆面、家具都很乾淨，照片自帶拍攝時間。"}]},
+ {k:"win",n:"窗外",x:60,y:50,acts:[{k:"witness",t:"跟隔壁陳阿姨聊聊",m:15,r:"阿姨說：「上一個房客也抱怨過那面牆漏水啦！」"}]},
+ {k:"fridge",n:"冰箱",x:37,y:132,acts:[{k:"noodle",t:"先煮碗泡麵",m:15,r:"好吃，但時間少了 15 分鐘。"}]},
+ {k:"sofa",n:"沙發",x:115,y:200,acts:[{k:"nap",t:"躺一下滑手機",m:20,r:"一回神，20 分鐘不見了。"}]}
+];
+const ENDS={
+ full:{n:"全額返還",s:"勝訴"},med:{n:"調解成立",s:"成立"},part:{n:"部分勝訴",s:"一半"},
+ lose:{n:"證據不足",s:"敗訴"},medx:{n:"調解破局",s:"破局"},crim:{n:"不起訴",s:"不起訴"},
+ counter:{n:"被反告",s:"反告"},quit:{n:"沉默的押金",s:"放棄"},abuse:{n:"免費諮詢跑透透",s:"白忙"}
+};
+let got=[];try{got=JSON.parse(localStorage.getItem("deposit-ends")||"[]")}catch(e){}
+let G,tick=null;
+function reset(){clearInterval(tick);G={pk:null,askMin:0,otn:0,chan:null,slots:null,psel:null,pmsg:null,F:0,cut:0,fact:0,wleft:null,wto:0,me:null,lock:0,ph:"intro",used:0,inv:new Set(),done:new Set(),log:[],cq:0,cmin:0,ans:null,route:null}}
+const has=k=>G.inv.has(k);
+const clock=()=>{const t=START+G.used;return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+
+function hud(){
+ const h=$("#hud");
+ if(G.ph==="room"){const p=G.used/LIMIT*100;h.innerHTML=`<div class="lab">房東 18:00 到<br>現在</div><b>${clock()}</b><div class="bar"><i class="${p>70?'hot':''}" style="width:${p}%"></i></div><div class="lab">剩 ${LIMIT-G.used} 分</div>`}
+ else if(G.ph==="consult"){const L=G.chan.lim,p=Math.min(100,G.cmin/L*100);h.innerHTML=`<div class="lab">諮詢已用<br>${G.cmin} / ${L} 分</div><div class="bar"><i class="${p>70?'hot':''}" style="width:${p}%"></i></div><b>${G.chan.free?'免費':'NT$'+fee().toLocaleString()}</b>`}
+ else h.innerHTML=`<div class="lab">NextWave AI 法創黑客松 · 遊戲原型</div>`;
+}
+const fee=()=>!G.chan||G.chan.free?0:FEE+Math.max(0,G.cmin-CMAX)*100;
+function dock(btns){$("#dock").innerHTML=btns.map((b,i)=>`<button class="btn ${b.g?'ghost':''}" data-i="${i}" ${b.dis?'disabled':''}>${esc(b.t)}</button>`).join("");$("#dock").querySelectorAll("button").forEach(e=>e.onclick=btns[+e.dataset.i].f)}
+function show(h,keep){$("#main").innerHTML=h;if(keep)$("#main").querySelectorAll(".card").forEach(c=>c.style.animation="none");else window.scrollTo({top:0,behavior:"smooth"})}
+function invHtml(){const k=[...G.inv];return `<div class="inv">${k.length?k.map(x=>`<div class="ev ${ITEMS[x].trap?'trap':''}">${ICON[ITEMS[x].i]}<span>${esc(ITEMS[x].t)}</span></div>`).join(""):'<div class="ev empty">證據背包<br>還是空的</div>'}</div>`}
+
+const SCENES=[
+ {t:"租屋押金被扣光",d:"蒐證 → 見律師 → 9 種結局",i:"doc",on:1},
+ {t:"打工薪水被拖欠",d:"勞資爭議・工時與薪資證據",i:"cash"},
+ {t:"機車擦撞誰賠？",d:"交通事故・現場蒐證與和解",i:"warn"},
+ {t:"網購付款沒收到貨",d:"消費糾紛・詐騙與退款",i:"chat"}];
+function intro(){
+ if(!G.pick){show(`<section class="card"><span class="tag">選擇你的人生事件</span><h1>法律闖關：遇到麻煩怎麼辦？</h1>
+ <p class="mute">每個事件都是一場限時蒐證冒險，破關後得到一張可以交給律師的案情卡。</p>
+ <div class="scenes">${SCENES.map((c,i)=>`<button class="sc ${c.on?'':'lock'}" data-i="${i}" ${c.on?'':'aria-disabled="true"'}>${ICON[c.i]}<div><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div><em>${c.on?'可遊玩':'即將推出'}</em></button>`).join("")}</div></section>${collHtml()}`);
+  document.querySelectorAll(".sc").forEach(b=>b.onclick=()=>{if(SCENES[+b.dataset.i].on){G.pick=1;draw()}});
+  dock([{t:"選一個事件開始",dis:1,f:()=>{}}]);return}
+ show(`<section class="card"><span class="tag">序章</span><h1>押金去哪了？</h1>
+ <p>今天是退租日。房東剛傳 LINE：「壁癌要重新油漆，<b>押金 24,000 元全扣</b>。」</p>
+ <p>他 <b>18:00</b> 會來收鑰匙，交出鑰匙後你就進不了這個房間了。明天早上你約了律師。</p>
+ <p>你只剩 <b>50 分鐘</b>，每個動作都會花時間。蒐集證據、見律師、選擇對策，你的選擇會走向 <b>9 種結局</b>。</p></section>`);
+ dock([{t:"返回",g:1,f:()=>{G.pick=0;draw()}},{t:"走進房間",f:()=>{G.ph="room";draw()}}]);
+}
+function roomSvg(){
+ return `<svg viewBox="0 0 360 250" role="img" aria-label="套房場景">
+ <rect width="360" height="250" fill="var(--wall)"/>
+ <polygon points="0,170 360,170 360,250 0,250" fill="var(--floor)"/>
+ <g opacity=".25" stroke="var(--wood)">${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${i*45}" y1="170" x2="${i*45-30}" y2="250"/>`).join("")}</g>
+ <rect x="22" y="24" width="76" height="70" rx="4" fill="#9fd3e6" stroke="var(--wood)" stroke-width="5"/>
+ <circle cx="80" cy="44" r="9" fill="#ffd27a"/><line x1="60" y1="24" x2="60" y2="94" stroke="var(--wood)" stroke-width="3"/>
+ <rect x="270" y="40" width="80" height="130" fill="#d8d2c2" stroke="var(--wood)" stroke-width="4"/>
+ <ellipse cx="300" cy="96" rx="22" ry="30" fill="#7c8a5a" opacity=".55"/><ellipse cx="318" cy="120" rx="14" ry="18" fill="#5e6b45" opacity=".5"/>
+ <circle cx="340" cy="108" r="3" fill="var(--wood)"/>
+ <rect x="14" y="110" width="46" height="80" rx="6" fill="#e8ecef" stroke="#9aa3a8" stroke-width="2"/><line x1="14" y1="140" x2="60" y2="140" stroke="#9aa3a8" stroke-width="2"/>
+ <rect x="150" y="160" width="100" height="10" fill="var(--wood)"/><rect x="156" y="170" width="6" height="45" fill="var(--wood)"/><rect x="238" y="170" width="6" height="45" fill="var(--wood)"/>
+ <rect x="196" y="176" width="44" height="28" rx="3" fill="var(--wood)" stroke="#5a412d" stroke-width="2"/><rect x="212" y="188" width="12" height="4" rx="2" fill="#e7d3b0"/>
+ <rect x="168" y="146" width="20" height="14" rx="3" fill="#1d2421"/><rect x="170" y="148" width="16" height="10" rx="2" fill="#7fd6c4"/>
+ <path d="M70 200 h90 a10 10 0 0 1 10 10 v26 h-110 v-26 a10 10 0 0 1 10 -10z" fill="#3f7f74"/><rect x="66" y="222" width="108" height="16" rx="6" fill="#2f655c"/>
+ <rect x="100" y="60" width="40" height="30" fill="#fff" stroke="var(--wood)" stroke-width="3"/><path d="M104 84 l10-12 8 8 6-6 8 10z" fill="#9fc58a"/>
+ <g id="me"><g id="meflip"><g id="mepose"></g></g></g>
+ <g id="spots"></g>
+ </svg>`;
+}
+function spotsHtml(){return SPOTS.map(s=>{const d=s.acts.every(a=>G.done.has(a.k));return `<g class="hs ${d?'done':''}" tabindex="0" role="button" data-k="${s.k}" aria-label="${esc(s.n)}">
+  <circle class="ring" cx="${s.x}" cy="${s.y}" r="14"/><circle class="dot" cx="${s.x}" cy="${s.y}" r="11"/><text class="q" x="${s.x}" y="${s.y+4.5}">${d?'✓':'?'}</text>
+  <rect class="pill" x="${s.x-(s.n.length*12+14)/2}" y="${s.y+15}" width="${s.n.length*12+14}" height="20" rx="10"/><text class="lb" x="${s.x}" y="${s.y+29.5}">${esc(s.n)}</text></g>`}).join("")}
+const SK="#f2c9a0",HAIR="#2b2420",SH="#2f6fb0",PT="#34404a";
+function body(arms){return `<rect class="lg1" x="-7" y="-17" width="6" height="17" rx="2" fill="${PT}"/><rect class="lg2" x="1" y="-17" width="6" height="17" rx="2" fill="${PT}"/>
+<rect x="-10" y="-38" width="20" height="23" rx="6" fill="${SH}"/>${arms}
+<circle cy="-47" r="10" fill="${SK}"/><path d="M-10.5 -47 a10.5 10.5 0 0 1 21 0 q-6 -5 -10.5 -2 q-4.5 -3 -10.5 2z" fill="${HAIR}"/>
+<circle cx="-3.5" cy="-45.5" r="1.3" fill="#222"/><circle cx="3.5" cy="-45.5" r="1.3" fill="#222"/>`}
+const ARMS=`<rect x="-14.5" y="-36" width="5" height="17" rx="2.5" fill="${SH}"/><rect x="9.5" y="-36" width="5" height="17" rx="2.5" fill="${SH}"/>`;
+const PHONE=`<rect x="-14.5" y="-36" width="5" height="17" rx="2.5" fill="${SH}"/><rect x="9" y="-40" width="5" height="12" rx="2.5" fill="${SH}" transform="rotate(-35 11 -34)"/><rect x="9" y="-56" width="8" height="12" rx="1.5" fill="#1d2421"/><rect class="glow" x="10" y="-55" width="6" height="9" fill="#7fd6c4"/>`;
+const POSE={
+ idle:()=>body(ARMS),
+ walk:()=>`<g class="walk">${body(ARMS)}</g>`,
+ phone:()=>body(PHONE),
+ angry:()=>body(PHONE)+`<text class="fx" x="-22" y="-62" font-size="12" font-weight="900" fill="#c8382a">#@!</text>`,
+ photo:()=>body(`<rect x="-14" y="-38" width="5" height="12" rx="2.5" fill="${SH}"/><rect x="9" y="-38" width="5" height="12" rx="2.5" fill="${SH}"/>`)+`<rect x="-10" y="-52" width="20" height="13" rx="2.5" fill="#1d2421"/><circle cy="-45.5" r="4" fill="#9fd3e6"/><rect x="4" y="-55" width="4" height="3" fill="#1d2421"/><circle class="flash" cx="0" cy="-46" r="18" fill="#fff"/>`,
+ search:()=>body(ARMS)+`<rect x="-9" y="-33" width="18" height="13" fill="#fff" stroke="#8a8a8a"/><path d="M-6 -29h12M-6 -25h9" stroke="#8a8a8a"/><text class="fx" x="0" y="-62" font-size="14" font-weight="900" text-anchor="middle" fill="#c8382a">!</text>`,
+ eat:()=>body(ARMS)+`<path d="M-10 -30 h20 a10 8 0 0 1 -20 0z" fill="#fff" stroke="#c8382a" stroke-width="1.5"/><path class="steam" d="M-3 -33 q-3 -4 0 -8 q3 -4 0 -8M4 -33 q-3 -4 0 -8" stroke="#aaa" stroke-width="1.5" fill="none"/>`,
+ talk:()=>body(ARMS)+`<g class="fx"><rect x="10" y="-78" width="32" height="18" rx="9" fill="#fff" stroke="#1d2421"/><text x="26" y="-65" font-size="13" text-anchor="middle" fill="#1d2421">…</text></g>`,
+ lie:()=>`<g transform="rotate(-90)">${body(`<rect x="-14.5" y="-36" width="5" height="17" rx="2.5" fill="${SH}"/><rect x="9" y="-44" width="5" height="12" rx="2.5" fill="${SH}"/><rect x="9" y="-56" width="8" height="12" rx="1.5" fill="#1d2421"/>`)}</g><text class="zzz" x="-58" y="-18">Z z z</text>`
+};
+const SPOT_POS={phone:[200,230],drawer:[218,242],bath:[296,234],room:[252,238],win:[88,206],fridge:[76,240],sofa:[172,214]};
+const ACT_POSE={lineX:"phone",lineS:"phone",pay:"phone",ig:"angry",lease:"search",bath:"photo",photos:"photo",witness:"talk",noodle:"eat",nap:"lie"};
+function meSet(x,y,pose,flip){G.me={x,y,pose};const m=$("#me");if(!m)return;m.style.transform=`translate(${x}px,${y}px)`;$("#meflip").setAttribute("transform",flip?"scale(-1.35,1.35)":"scale(1.35)");$("#mepose").innerHTML=POSE[pose]()}
+function moveTo(k,pose){
+ const [x,y]=SPOT_POS[k],o=G.me;clearTimeout(G.mt);
+ if(o.pose==="lie"||Math.hypot(x-o.x,y-o.y)<4){meSet(x,y,pose);return}
+ meSet(x,y,"walk",x<o.x);
+ G.mt=setTimeout(()=>meSet(x,y,pose),720);
+}
+function bindSpots(){
+ $("#spots").innerHTML=spotsHtml();
+ document.querySelectorAll(".hs").forEach(g=>{const o=()=>{if(!G.lock)open(g.dataset.k)};g.onclick=o;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();o()}}});
+}
+function room(){
+ if(!G.me)G.me={x:270,y:240,pose:"idle"};
+ show(`<div class="scene">${roomSvg()}<div class="toast" id="toast"></div>${G.tut?'':`<div class="coach"><div><h2>點一下紅點開始調查</h2><p>每個動作都會花掉時間，<br>18:00 房東一到就不能再蒐證了。</p><button class="btn" id="go">我知道了，開始蒐證</button></div></div>`}</div>
+ <p class="mute" style="margin-top:8px">點紅點調查。小安會跑過去做事，你可以同時點下一個地方。</p>
+ <h2 style="margin-top:10px;font-size:18px">證據背包</h2><div id="invbox">${invHtml()}</div>`);
+ bindSpots();meSet(G.me.x,G.me.y,G.me.pose);
+ const go=$("#go");if(go)go.onclick=()=>{G.tut=1;room()};
+ dock([{t:"提早交鑰匙，去見律師",g:1,f:()=>{if(!G.lock)ring("你決定提早結束蒐證。")}}]);
+}
+function toast(t,w){const e=$("#toast");if(!e)return;e.textContent=t;e.className="toast"+(w?" w":"");clearTimeout(G.tt);G.tt=setTimeout(()=>{e.textContent=""},3800)}
+function open(k){
+ if(!G.tut)G.tut=1;
+ const s=SPOTS.find(x=>x.k===k),left=LIMIT-G.used;
+ $("#sheet").innerHTML=`<div class="sheet"><div role="dialog" aria-label="${esc(s.n)}"><h2>${esc(s.n)}</h2><p class="mute">選一個動作，按下就會執行並扣掉時間。</p>
+ <div class="opts">${s.acts.map(a=>{const d=G.done.has(a.k),no=a.m>left;return `<button class="opt act" data-k="${a.k}" ${d||no?'disabled':''}><span>${esc(a.t)}<br><small style="margin:0">花費 ${a.m} 分鐘</small></span><span class="go">${d?'已完成 ✓':no?'時間不夠':'按我執行 ▶'}</span></button>`}).join("")}</div>
+ <button class="btn ghost" id="close" style="width:100%;margin-top:12px">離開</button></div></div>`;
+ const shut=()=>{$("#sheet").innerHTML="";const c=$(".coach");if(c)room()};
+ $("#close").onclick=shut;
+ $(".sheet").onclick=e=>{if(e.target.classList.contains("sheet"))shut()};
+ $("#sheet").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const a=s.acts.find(x=>x.k===b.dataset.k);
+  $("#sheet").innerHTML="";if($(".coach"))room();
+  G.used+=a.m;G.done.add(a.k);if(ITEMS[a.k])G.inv.add(a.k);
+  hud();bindSpots();$("#invbox").innerHTML=invHtml();
+  moveTo(k,ACT_POSE[a.k]||"idle");
+  toast(a.r,!ITEMS[a.k]||ITEMS[a.k].trap);
+  if(G.used>=LIMIT||!SPOTS.some(sp=>sp.acts.some(x=>!G.done.has(x.k)&&x.m<=LIMIT-G.used))){G.lock=1;setTimeout(()=>{G.lock=0;ring(a.r)},2600)}
+ });
+}
+function ring(last){
+ G.ph="bell";hud();
+ show(`<section class="card"><span class="tag">${clock()} · 叮咚！</span><h2>房東來收鑰匙了</h2>
+ ${last?`<p class="mute">${esc(last)}</p>`:''}
+ <p>你帶著背包裡的東西離開。接下來要找人諮詢，你會去哪裡？</p>
+ <h2 style="font-size:18px;margin-top:12px">你帶去的證據</h2>${invHtml()}</section>`);
+ dock([{t:"找人諮詢",f:()=>{G.ph="channel";draw()}}]);
+}
+function Qs(){
+ const L=[];
+ L.push({q:"你好，先說說發生了什麼事？",o:[
+  {t:"9/30 退租，房東用 LINE 說要扣全部押金 24,000 元修壁癌。",m:3,g:1,f:"有日期、金額、對方說法，律師馬上進入狀況。"},
+  {t:"房東根本詐騙集團，超爛！",m:8,f:"律師花了 5 分鐘安撫你、追問細節。情緒不是事實。"},
+  {t:"就押金的事啊，你懂的。",m:8,f:"太模糊了，律師得一題一題追問。"}]});
+ const o2=[];
+ if(has("lineX"))o2.push({t:"出示：完整 LINE 報修對話",m:2,g:1,c:1,f:"3/12 就報修、房東已讀不回，證明修繕責任在房東。"});
+ if(has("lineS"))o2.push({t:"出示：LINE 報修截圖",m:4,g:1,c:1,f:"可以用，但律師提醒：最好補上完整對話紀錄。"});
+ if(has("bath"))o2.push({t:"出示：漏水水管照片",m:4,c:1,f:"看得出是水管問題，但無法證明你有通知房東。"});
+ o2.push({t:"「我有口頭跟他講過啦」",m:8,f:"口說無憑，律師面有難色。"});
+ L.push({q:"壁癌是怎麼來的？你有通知過房東嗎？",o:o2,key:"rep"});
+ const o3=[];
+ if(has("photos"))o3.push({t:"出示：全室點交照片",m:2,g:1,c:1,f:"照片有時間，證明你退租時房子狀況良好。"});
+ if(has("bath"))o3.push({t:"出示：浴室壁癌照片",m:4,c:1,f:"只拍到浴室，其他地方無法證明。"});
+ o3.push({t:"「我覺得我住得很乾淨啊」",m:8,f:"感覺無法當證據。"});
+ L.push({q:"退租那天，房子是什麼狀況？",o:o3,key:"state"});
+ const o4=[];
+ if(has("pay"))o4.push({t:"出示：押金匯款紀錄",m:2,g:1,c:1,f:"金額、日期、收款人一清二楚。"});
+ if(has("lease"))o4.push({t:"出示：租賃契約",m:2,g:1,c:1,f:"契約寫明押金金額與返還條件。"});
+ o4.push({t:"「房東自己知道啦」",m:8,f:"律師需要書面證明。"});
+ L.push({q:"押金付了多少？怎麼證明？",o:o4,key:"dep"});
+ L.push({q:"最後，你希望得到什麼結果？",o:[
+  {t:"拿回 24,000 元，最少 18,000 元可以和解。",m:2,g:1,f:"目標具體、知道停損點，律師可以幫你規劃策略。"},
+  {t:"我要讓他坐牢！",m:6,f:"押金糾紛是民事問題，律師花時間跟你解釋。"},
+  {t:"律師你決定就好。",m:6,f:"律師無法替你決定要什麼，又多問了好幾分鐘。"}]});
+ if(!G.pk)L.forEach(q=>q.o.forEach(o=>{if(o.c&&!o.x){o.x=1;o.m+=3;o.f+="（沒先整理好，現場翻手機找檔案多花 3 分鐘）"}}));
+ return L;
+}
+const FOLD=[
+ {t:"租約／付款證明",items:[["lease","租約"],["pay","押金匯款紀錄"]],q:"dep"},
+ {t:"照片",items:[["bath","需修繕的壁癌、水管照片"],["photos","退租時全室現況照片"]],q:"state"},
+ {t:"對話紀錄",items:[["lineX|lineS","LINE 報修紀錄（房東不修繕）"]],q:"rep"}];
+const hasAny=k=>k.split("|").some(has);
+function covered(key){return key==="rep"?hasAny("lineX|lineS"):key==="state"?has("photos"):key==="dep"?(has("pay")||has("lease")):false}
+const COVTXT={rep:["（翻資料）3/12 你就用 LINE 報修，房東一直沒回，很好。","資料夾裡有對話紀錄，不用再追問"],state:["（翻資料）退租照片很清楚，房子狀況沒問題。","資料夾裡有照片，不用再追問"],dep:["（翻資料）押金 24,000 元，有證明。","資料夾裡有租約／付款證明，不用再追問"]};
+function missingFolders(){return FOLD.filter(f=>!covered(f.q)).map(f=>f.t)}
+function packet(){
+ show(`<section class="card chatcard"><div class="chead">${AV.L}<div><b>${esc(G.chan.who)}</b><span>${G.chan.free?'免費法律諮詢 · 限 '+G.chan.lim+' 分鐘':'付費法律諮詢'}</span></div></div>
+ <div class="chat" style="height:auto;max-height:none"><div class="msg L">${AV.L}<div><div class="nm">${esc(G.chan.who)}</div><div class="bub">請坐。有帶資料來嗎？</div></div></div></div>
+ <div class="reply"><div class="rl">你的資料夾</div>
+ ${FOLD.map(f=>`<div class="fold"><b>${esc(f.t)}</b>${f.items.map(([k,n])=>`<div class="fi ${hasAny(k)?'y':'n'}">${hasAny(k)?'✓':'✗ 缺'}　${esc(n)}</div>`).join("")}</div>`).join("")}
+ <p class="mute" style="margin:10px 0 0">先把資料遞給律師，有的部分律師直接看，不用一題一題問。${G.chan.free?'免費諮詢只有 '+G.chan.lim+' 分鐘，這很重要！':''}</p>
+ <div class="opts"><button class="opt card-opt" data-v="1"><span><b>先遞上資料夾</b>，再說明狀況</span><small>+2 分鐘</small></button>
+ <button class="opt" data-v="0"><span>不用，直接用講的</span><small>+0 分鐘</small></button></div></div></section>`);
+ document.querySelectorAll(".reply .opt").forEach(b=>b.onclick=()=>{
+  G.pk=b.dataset.v==="1";G.chat=[{who:"L",t:"請坐。有帶資料來嗎？",nm:1}];
+  if(G.pk){G.cmin+=2;G.chat.push({who:"C",t:"（遞上資料夾）"+FOLD.filter(f=>covered(f.q)).map(f=>f.t).join("、"),ev:1,nm:1},{who:"L",t:"好，我先快速看一下。"},{who:"note",t:"+2 分鐘｜律師翻閱你整理好的資料"})}
+  else G.chat.push({who:"C",t:"沒有耶，我直接講好了。",nm:1},{who:"note",t:"律師只能一題一題問，證據也要邊講邊找",w:1});
+  hud();consult()});
+ dock([{t:"選擇怎麼開始",dis:1,f:()=>{}}]);
+}
+let tleft=20;
+const AV={
+ L:`<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0f4c45"/><path d="M6 40c1-9 7-12 14-12s13 3 14 12z" fill="#26313a"/><path d="M16 28l4 6 4-6z" fill="#fff"/><path d="M19.2 30h1.6l.8 6h-3.2z" fill="#c8382a"/><circle cx="20" cy="18" r="8" fill="#f2c9a0"/><path d="M12 17a8 8 0 0 1 16 0q-3-4-8-3.5q-5-.5-8 3.5z" fill="#9aa3a8"/><circle cx="16.8" cy="18.5" r="2.4" fill="none" stroke="#1d2421" stroke-width="1.1"/><circle cx="23.2" cy="18.5" r="2.4" fill="none" stroke="#1d2421" stroke-width="1.1"/><path d="M19.2 18.5h1.6" stroke="#1d2421" stroke-width="1.1"/></svg>`,
+ C:`<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#dbe7f3"/><path d="M7 40c1-9 6-12 13-12s12 3 13 12z" fill="#2f6fb0"/><circle cx="20" cy="18" r="8.5" fill="#f2c9a0"/><path d="M11.5 18a8.5 8.5 0 0 1 17 0q-5-4-8.5-1.6q-3.5-2.4-8.5 1.6z" fill="#2b2420"/><circle cx="17" cy="19.5" r="1.1" fill="#222"/><circle cx="23" cy="19.5" r="1.1" fill="#222"/></svg>`};
+const GOOD=["了解，這樣很清楚。","很好，這個很有用。","這份證據很關鍵。","好，有這個就能證明。","目標明確，我知道怎麼幫你了。"];
+const BAD=["嗯……可以再具體一點嗎？","這樣比較難證明喔。","光靠這個不太夠。","我們需要書面的東西。","我們先把目標弄清楚。"];
+function chatHtml(){return G.chat.map(m=>m.who==="note"?`<div class="note ${m.w?'w':''}">${esc(m.t)}</div>`:
+ m.who==="typing"?`<div class="msg L">${AV.L}<div><div class="bub typing"><i></i><i></i><i></i></div></div></div>`:
+ `<div class="msg ${m.who}">${AV[m.who]}<div>${m.nm?`<div class="nm">${m.who==="L"?esc(G.chan.who):"小安（你）"}</div>`:''}<div class="bub">${m.ev?`<span class="evc">${ICON.doc}出示證據</span>`:''}${esc(m.t)}</div></div></div>`).join("")}
+function consult(){
+ clearInterval(tick);
+ if(G.pk==null){packet();return}
+ let L=Qs();
+ while(G.asked!==G.cq&&G.pk&&L[G.cq].key&&covered(L[G.cq].key)){const c=COVTXT[L[G.cq].key];G.chat.push({who:"L",t:c[0]},{who:"note",t:"+0 分鐘｜"+c[1]});G.log.push(1);G.cq++}
+ const Q=L[G.cq],multi=Q.o.some(o=>o.c);
+ if(G.asked!==G.cq){G.chat.push({who:"L",t:Q.q});G.asked=G.cq;G.ans=null}
+ const wait=G.ans==null;
+ show(`<section class="card chatcard"><div class="chead">${AV.L}<div><b>${esc(G.chan.who)}</b><span>${G.chan.free?'免費法律諮詢':'付費法律諮詢'} · ${G.cend?'諮詢結束':`第 ${Math.min(G.cq+1,L.length)}/${L.length} 題`}</span></div></div>
+ <div class="chat">${chatHtml()}</div>
+ ${wait?`<div class="reply"><div class="rl">你要怎麼回答？<span id="tsec">20 秒</span></div><div class="timer"><i id="tb"></i></div>
+ ${multi?'<p class="mute" style="margin:8px 0 0">可以勾選多張證據卡一起出示，每張都會花一點諮詢時間。</p>':''}
+ <div class="opts">${Q.o.map((o,j)=>`<button class="opt ${o.c?'card-opt':''}" data-j="${j}" aria-pressed="false"><span>${o.c?'<i class="box"></i>':''}${esc(o.t)}${G.cq===0&&o.g&&G.fact>=4?'<em class="pr">候診室練習過</em>':''}</span></button>`).join("")}</div></div>`:''}</section>`);
+ {const c=$(".chat");if(c)c.scrollTop=c.scrollHeight}
+ const finish=js=>{
+  clearInterval(tick);G.ans=js;
+  if(js===-1){G.chat.push({who:"C",t:"呃……（愣住）"});G.cmin+=5;if(Q.key)G.askMin=(G.askMin||0)+5;G.log.push(0)}
+  else{js.forEach(j=>{const o=Q.o[j];G.cmin+=o.m;if(Q.key)G.askMin=(G.askMin||0)+o.m;G.chat.push(o.c?{who:"C",t:o.t.replace(/^出示：/,""),ev:1,nm:G.cq===0}:{who:"C",t:o.t.replace(/^「|」$/g,""),nm:G.cq===0})});G.log.push(js.some(j=>Q.o[j].g)?1:0)}
+  hud();G.chat.push({who:"typing"});consult();
+  setTimeout(()=>{
+   G.chat.pop();const ok=js!==-1&&js.some(j=>Q.o[j].g);
+   G.chat.push({who:"L",t:js===-1?"……你還好嗎？我們慢慢來。":ok?GOOD[G.cq]:BAD[G.cq]});
+   if(js===-1)G.chat.push({who:"note",t:"你愣住了，律師等了 5 分鐘。",w:1});
+   else js.forEach(j=>G.chat.push({who:"note",t:`+${Q.o[j].m} 分鐘｜${Q.o[j].f}`,w:!Q.o[j].g}));
+   if(G.chan.free&&G.cmin>=G.chan.lim&&G.cq<L.length-1){G.cut=1;G.chat.push({who:"L",t:"不好意思，時間到了，後面還有人在排隊。"});const ms=missingFolders();G.chat.push({who:"note",t:`⏰ 免費諮詢 ${G.chan.lim} 分鐘到了，下一位！還有 ${L.length-1-G.cq} 個問題沒來得及談。`,w:1});
+    G.chat.push({who:"note",t:`超時原因：${G.pk?'':'一開始沒有遞交資料夾；'}${ms.length?'缺少「'+ms.join("」「")+'」；':''}律師花了 ${G.askMin||0} 分鐘一題一題追問證據。`,w:1});consult();dock([{t:"離開諮詢",f:()=>{G.ph="puzzle";draw()}}]);return}
+   if(!G.chan.free&&G.cmin>CMAX&&!G.otn){G.otn=1;G.chat.push({who:"note",t:`⏰ 已超過 30 分鐘，開始加收費用。原因：${G.pk?'':'沒有先遞交資料夾；'}律師花了 ${G.askMin||0} 分鐘追問證據。`,w:1})}
+   if(G.cq<L.length-1){consult();setTimeout(()=>{G.chat.push({who:"typing"});consult();setTimeout(()=>{G.chat.pop();G.cq++;consult()},800)},900)}
+   else{
+    G.chat.push({who:"typing"});consult();
+    const steps=[
+     ()=>{G.chat.pop();G.chat.push({who:"L",t:"我幫你整理一下：要拿回押金，你要證明 4 件事——有租約、有付押金、已經退租交屋，還有壁癌不是你造成的。"})},
+     ()=>{G.chat.push({who:"L",t:"我把這 4 件事寫在白板上，我們一起把你的證據對上去，就知道哪裡還有缺口。"})},
+     ()=>{G.chat.push({who:"C",t:"好，謝謝律師！"})},
+     ()=>{G.cend=1;G.chat.push({who:"note",t:`諮詢小結：共 ${G.cmin} 分鐘｜${G.pk?'有先遞資料夾 ✓':'沒有先遞資料夾'}${G.chan.free&&G.cmin<G.chan.lim?`｜提早 ${G.chan.lim-G.cmin} 分鐘結束，把時間留給下一位`:''}`,w:!G.pk})}];
+    let n=0;const nx=()=>{steps[n++]();consult();if(n<steps.length)setTimeout(nx,n===1?900:1000);else dock([{t:"看律師的白板（要件拼圖）",f:()=>{G.ph="puzzle";draw()}}])};
+    setTimeout(nx,700);
+   }
+  },900);
+ };
+ if(wait){
+  tleft=20;const tb=$("#tb"),ts=$("#tsec"),sel=new Set();
+  tick=setInterval(()=>{tleft-=.1;if(tb)tb.style.width=Math.max(0,tleft/20*100)+"%";if(ts)ts.textContent=Math.ceil(Math.max(0,tleft))+" 秒";if(tleft<=0){clearInterval(tick);finish(sel.size?[...sel]:-1)}},100);
+  const upd=()=>dock([{t:sel.size?`出示 ${sel.size} 張證據`:(multi?"勾選證據或直接回答":"點一個回答"),dis:!sel.size,f:()=>finish([...sel])}]);
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+   if(!Q.o[j].c){finish([j]);return}
+   sel.has(j)?sel.delete(j):sel.add(j);b.classList.toggle("on",sel.has(j));b.setAttribute("aria-pressed",sel.has(j));upd()});
+  upd();
+ }else if(!(G.cq===L.length-1&&G.chat[G.chat.length-1].who!=="typing"))dock([{t:"律師正在回覆…",dis:1,f:()=>{}}]);
+}
+const CHANS=[
+ {k:"free",t:"免費法律諮詢",d:"公所、法扶、律師公會等。不用錢，但時間短、要排隊。",tag:"免費・限 15 分鐘",free:1,lim:15,who:"林律師"},
+ {k:"paid",t:"付費律師諮詢",d:"時間比較充裕，可以談得比較深入。",tag:"NT$2,000 / 30 分鐘",lim:30,who:"王律師"},
+ {k:"abuse",free:1,t:"每個免費管道都跑一遍",d:"公所、法扶、民代服務處……問到滿意為止！",tag:"免費・問到飽"}];
+function channel(){
+ show(`<section class="card chan"><span class="tag">選擇諮詢管道</span><h2>要去哪裡問？</h2>
+ <p class="mute">台灣有不少免費法律資源，但時間有限，準備好再去才問得到重點。</p>
+ <div class="opts">${CHANS.map(c=>`<button class="opt" data-k="${c.k}"><span><b>${esc(c.t)}</b><br><small style="margin:0;white-space:normal">${esc(c.d)}</small></span><small>${esc(c.tag)}</small></button>`).join("")}</div></section>`);
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{G.chan=CHANS.find(c=>c.k===b.dataset.k);if(G.chan.k==="abuse"){abuse();return}G.ph="wait";G.wi=0;G.fact=0;G.wl=null;draw()});
+ dock([{t:"選一個管道",dis:1,f:()=>{}}]);
+}
+function abuse(){
+ G.ph="abuseScene";hud();
+ const days=[["第 1 週","公所免費諮詢：排了一小時，15 分鐘都在從頭講故事。"],["第 2 週","法扶：要先做資格審查，資料沒帶齊，下次再來。"],["第 3 週","民代服務處：志工律師說的跟公所差不多。"],["第 4 週","另一個公所：「你上次不是問過了？」後面的阿伯等了兩小時。"]];
+ show(`<section class="card"><span class="tag">一個月後……</span><h2>你問遍了所有免費管道</h2>
+ ${days.map(d=>`<div class="fb w" style="margin-top:10px"><b>${d[0]}</b>　${esc(d[1])}</div>`).join("")}
+ <p style="margin-top:12px">每次都從頭講，每次只聽到一般性建議。一個月過去，你還是不知道下一步該做什麼。</p>
+ <p class="mute">免費資源是大家共用的。每多占一個名額，就有另一個真正需要的人排不到。</p></section>`);
+ dock([{t:"看結局",f:()=>{G.route="abuse";G.ph="end";draw()}}]);
+}
+const STMT=[
+ {t:"10/5 房東傳 LINE，說要扣全部押金",f:1},
+ {t:"房東根本是騙子！",f:0},
+ {t:"3/12 我有用 LINE 告訴房東浴室漏水",f:1},
+ {t:"他一定是故意要坑我的錢",f:0},
+ {t:"押金 24,000 元，2025/10/1 匯款",f:1},
+ {t:"這種房東應該被抓去關",f:0}];
+function wait(keep){
+ clearInterval(tick);
+ const i=G.wi,doneAll=i>=STMT.length||G.wto;
+ show(`<section class="card"><span class="tag">候診室 · 等待叫號</span><h2>事實，還是情緒？</h2>
+ <p class="mute">叫號前，把腦中閃過的話分類。律師需要的是「事實」，分對的說法等一下會用得到。</p>
+ ${doneAll?`<div class="stmt done"><div><div class="big" style="font-size:40px">${G.fact} / ${STMT.length}</div><p>${G.fact>=4?'很好！你已經懂得用事實說話。':'沒關係，等一下說話時注意「時間、人、做了什麼」。'}</p></div></div>`:
+ `<div class="timer"><i id="tb"></i></div><div class="stmt" id="stmt">「${esc(STMT[i].t)}」</div>
+ <div class="twob"><button class="bigbtn f" data-v="1">事實</button><button class="bigbtn e" data-v="0">情緒</button></div>
+ <p class="mute" style="text-align:center">${i+1} / ${STMT.length}</p>`}
+ ${G.wl?`<div class="fb ${G.wl.ok?'':'w'}">${esc(G.wl.t)}</div>`:''}</section>`,keep);
+ if(doneAll){dock([{t:"叮咚！輪到你了",f:()=>{G.ph="consult";G.cq=0;G.chat=[];G.asked=-1;G.ans=null;G.cmin=0;G.pk=null;G.askMin=0;G.cend=0;draw()}}]);return}
+ dock([{t:"點上面的按鈕分類",dis:1,f:()=>{}}]);
+ if(G.wleft==null)G.wleft=30;
+ const tb=$("#tb");
+ tick=setInterval(()=>{G.wleft-=.1;if(tb)tb.style.width=Math.max(0,G.wleft/30*100)+"%";if(G.wleft<=0){clearInterval(tick);G.wto=1;G.wl={ok:0,t:"時間到，櫃台叫你的號碼了！"};wait(1)}},100);
+ document.querySelectorAll(".bigbtn").forEach(b=>b.onclick=()=>{
+  const v=+b.dataset.v,S=STMT[i],ok=v===S.f;if(ok)G.fact++;
+  G.wl={ok,t:ok?(S.f?"✓ 對，這是可以查證的事實。":"✓ 對，這是情緒，說出來會讓律師花時間安撫你。"):(S.f?"✗ 這其實是事實：有時間、有具體行為。":"✗ 這是情緒或評價，不是可以證明的事實。")};
+  G.wi++;wait(1)});
+}
+const REQ=[
+ {t:"雙方有租賃關係",law:"民法第 421 條：出租人把房子租給你，你付租金",ok:["lease"]},
+ {t:"你已經交付押金",law:"要證明錢真的給了房東，才能請求返還",ok:["pay"]},
+ {t:"租約結束，房子已經交還",law:"押金在租約結束、返還房屋後才能請求退還",ok:["photos"]},
+ {t:"壁癌不是你造成的（反駁房東的扣款）",law:"修繕原則上由房東負責（民法第 429 條），你也盡了通知義務（民法第 437 條）",ok:["lineX","lineS","bath","witness"]}];
+const WHYNOT={pay:"匯款紀錄證明你付了錢",lease:"租約證明你們有租賃關係",photos:"點交照片證明退租時房子的狀況",lineX:"LINE 對話證明你通知過房東漏水",lineS:"LINE 截圖證明你通知過房東漏水",bath:"水管照片證明壁癌來自漏水",witness:"鄰居證詞證明漏水早就存在",ig:"罵人的限動證明不了任何要件，還可能惹上妨害名譽"};
+function puzzle(keep){
+ if(!G.slots)G.slots=REQ.map(()=>[]);
+ const used=G.slots.flat(),tray=[...G.inv].filter(k=>!used.includes(k)),F=G.slots.filter(x=>x.length).length;
+ show(`<section class="card"><span class="tag">要件拼圖</span><h2>把證據放進對應的格子</h2>
+ <p class="mute">律師在白板上寫下：要拿回押金，這 4 件事都要有證據撐住（民事上稱為「請求權要件」）。<b>先點一張證據卡，再點要放的格子。</b></p>
+ ${REQ.map((r,i)=>`<button class="slot ${G.slots[i].length?'ok':''} ${G.psel?'tgt':''}" data-i="${i}"><b>${i+1}. ${esc(r.t)}</b><small>${esc(r.law)}</small>
+  ${G.slots[i].length?G.slots[i].map(k=>`<span class="chip2">${esc(ITEMS[k].t)}</span>`).join(""):'<small style="color:var(--red);margin-top:4px">尚無證據</small>'}</button>`).join("")}
+ <h2 style="font-size:17px;margin-top:16px">你的證據卡</h2>
+ <div class="tray">${tray.length?tray.map(k=>`<button class="tcard ${ITEMS[k].trap?'trap':''} ${G.psel===k?'sel':''}" data-k="${k}">${ICON[ITEMS[k].i]}${esc(ITEMS[k].t)}</button>`).join(""):'<p class="mute">證據卡都放完了。</p>'}</div>
+ </section>${G.pmsg?`<div class="ptoast ${G.pmsg.ok?'':'w'}">${esc(G.pmsg.t)}</div>`:''}`,keep);
+ document.querySelectorAll(".tcard").forEach(b=>b.onclick=()=>{G.psel=G.psel===b.dataset.k?null:b.dataset.k;G.pmsg=null;puzzle(1)});
+ document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;
+  if(!G.psel){G.pmsg={ok:0,t:"先在下方點一張證據卡，再點這一格。"};puzzle(1);return}
+  const k=G.psel,r=REQ[i];
+  if(r.ok.includes(k)){G.slots[i].push(k);G.pmsg={ok:1,t:`✓ 放對了！${WHYNOT[k]}。`};G.psel=null}
+  else G.pmsg={ok:0,t:`✗ 放不進「${r.t}」：${WHYNOT[k]}，不是證明這件事。`};
+  puzzle(1);
+  if(!G.pmsg.ok){const s=document.querySelector(`.slot[data-i="${i}"]`);if(s)s.classList.add("shake")}
+ });
+ clearTimeout(G.ptt);if(G.pmsg)G.ptt=setTimeout(()=>{const t=$(".ptoast");if(t)t.remove();G.pmsg=null},2600);
+ dock([{t:`完成拼圖（${F}/4 格有證據）`,f:()=>{G.F=F;G.ph="route";draw()}}]);
+}
+const ROUTES=[
+ {k:"med",t:"申請區公所調解",d:"免費，約 1～2 個月"},
+ {k:"small",t:"提起小額訴訟",d:"裁判費 1,000 元，約數個月"},
+ {k:"crim",t:"告房東詐欺",d:"刑事告訴，不用裁判費"},
+ {k:"quit",t:"算了，不想再花時間",d:"直接放棄這 24,000 元"}];
+function route(){
+ show(`<section class="card"><span class="tag">最終抉擇</span><h2>律師說明完選項，你要怎麼做？</h2>
+ <p class="mute">諮詢花了 ${G.cmin} 分鐘${G.chan.free?'（免費）':`，費用 NT$${fee().toLocaleString()}`}。要件拼圖完成 <b>${G.F}/4</b> 格${G.F===4?'，主張很完整':G.F>=3?'，還算站得住':'，證據有缺口'}。</p>
+ <div class="opts">${ROUTES.map(r=>`<button class="opt" data-k="${r.k}"><span>${esc(r.t)}</span><small>${esc(r.d)}</small></button>`).join("")}</div></section>`);
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{G.route=b.dataset.k;G.ph="end";draw()});
+ dock([{t:"選擇一條路",dis:1,f:()=>{}}]);
+}
+function judge(){
+ const F=G.F||0,E=F;
+ const r=G.route;let k,back=0;
+ if(r==="abuse")k="abuse";else if(r==="quit")k="quit";else if(r==="crim")k="crim";
+ else if(has("ig")){k="counter";back=8000}
+ else if(r==="med"){if(F>=3){k="med";back=20000}else k="medx"}
+ else{if(F===4&&has("lineX")){k="full";back=24000}else if(F>=3){k="part";back=12000}else k="lose"}
+ return{k,back,E};
+}
+function why(k){
+ const miss=[];
+ if(!has("lineX"))miss.push(has("lineS")?"把截圖換成完整 LINE 對話匯出檔":"保存當初報修的 LINE 紀錄");
+ if(!has("photos"))miss.push("退租前拍下全室點交照片");
+ if(!has("pay")&&!has("lease"))miss.push("準備押金匯款紀錄或租約");
+ if(!has("witness"))miss.push("找鄰居作證漏水早就存在");
+ const T={
+  full:["你帶著完整證據提起小額訴訟，法院認定壁癌來自房東未修繕，判決全額返還。","證據完整，你做得非常好！"],
+  med:["調解委員看完你的證據，房東也知道上法院贏不了，同意退還 20,000 元。","快速又省錢，這往往是最務實的結局。"],
+  part:["法院認為你的證據只能證明一部分，判房東退還一半押金。","差一點就能全拿。"],
+  lose:["你手上的證據太少，法院無法認定壁癌不是你造成的，判決敗訴。","房東只需要說「是你弄壞的」，你卻拿不出反證。"],
+  medx:["房東在調解會上一口咬定是你弄壞的，你拿不出足夠證據，調解不成立。","想要追回押金，你還得重新提起訴訟。"],
+  crim:["檢察官認為這是押金的民事糾紛，房東沒有詐欺的故意，處分不起訴。","刑事途徑走不通，押金也沒拿回來。"],
+  counter:["房東看到你的 IG 限動，反過來告你妨害名譽。最後雙方各退一步，你只拿回 8,000 元。","情緒發洩讓你失去了談判籌碼。"],
+  quit:["你決定不再追究，24,000 元就這樣留在房東口袋。","很多人都在這一步放棄了。"],
+  abuse:["一個月跑遍免費諮詢，每次都從頭講，最後還是沒有行動方案，押金一毛也沒拿回來。","免費資源很珍貴：帶著整理好的資料去一次，比沒準備跑五次更有用，也把名額留給別人。"]};
+ if(G.slots)REQ.forEach((r,i)=>{if(!G.slots[i].length)miss.unshift(`「${r.t}」這一格沒有證據`)});
+ if(G.cut)miss.push(`免費諮詢超時：${G.pk?'':'一開始沒遞資料夾，'}律師花了 ${G.askMin||0} 分鐘追問證據。先把租約、照片、對話紀錄整理好，15 分鐘就夠用`);
+ return{txt:T[k],tips:k==="full"?[]:k==="abuse"?["先選一個管道，帶著案情卡去","需要時再找付費律師深入處理"]:k==="crim"?["押金爭議優先走調解或小額訴訟"]:k==="counter"?["不要在網路上點名罵人，留著證據交給律師處理"]:k==="quit"?["24,000 元的押金，調解是免費的，值得一試",...miss.slice(0,1)]:miss};
+}
+function collHtml(){return `<section class="card"><h2 style="font-size:18px">結局收集 ${got.length}/${Object.keys(ENDS).length}</h2><div class="coll">${Object.entries(ENDS).map(([k,v])=>`<div class="${got.includes(k)?'got':''}">${got.includes(k)?esc(v.n):'？'}</div>`).join("")}</div></section>`}
+function end(){
+ const J=judge(),W=why(J.k),e=ENDS[J.k];
+ if(!got.includes(J.k)){got.push(J.k);try{localStorage.setItem("deposit-ends",JSON.stringify(got))}catch(x){}}
+ const cf=fee(),court=G.route==="small"?1000:0,net=J.back-cf-court;
+ const good=[...G.inv].filter(k=>!ITEMS[k].trap);
+ show(`<section class="verdict"><div class="seal">結局<br>${esc(e.s)}</div><span class="tag">結局 ${Object.keys(ENDS).indexOf(J.k)+1} / ${Object.keys(ENDS).length}</span>
+ <h2>${esc(e.n)}</h2><p>${esc(W.txt[0])}</p><p class="mute">${esc(W.txt[1])}</p>
+ <div class="money"><span>拿回押金</span><span>+${J.back.toLocaleString()}</span>${G.chan&&G.chan.k!=="abuse"?`<span>${G.chan.free?'免費諮詢':'律師諮詢費'}（${G.cmin} 分）</span><span>−${cf.toLocaleString()}</span>`:''}
+ ${court?`<span>裁判費</span><span>−${court.toLocaleString()}</span>`:''}<span class="tot">最後結算</span><span class="tot">${net<0?'−':'+'}${Math.abs(net).toLocaleString()} 元</span></div>
+ ${W.tips.length?`<p><b>如果當初……</b></p><ul>${W.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:''}</section>
+ <section class="card file" id="cardbox"></section>
+ ${collHtml()}`);
+ cardInit(good);
+ dock([{t:"複製案情卡",g:1,f:async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(cardText());b.textContent="已複製 ✓"}catch(x){b.textContent="無法複製"}}},{t:"再玩一次",f:()=>{reset();G.pick=1;draw()}}]);
+}
+let CD;
+function cardInit(good){
+ CD={type:"租屋押金返還",story:"2026/09/30 退租後，房東於 10/05 以 LINE 通知要扣除全部押金 24,000 元修繕壁癌。壁癌是浴室水管漏水造成，我在 3/12 已通知房東，但房東一直沒有修繕。",
+  tl:[["2025/10/01","簽約入住，匯款押金 24,000 元"],["2026/03/12","浴室漏水，LINE 通知房東"],["2026/09/30","退租點交，拍下房屋現況"],["2026/10/05","房東通知押金全額扣除"]],
+  ev:good.map(k=>({t:ITEMS[k].t,on:true})),req:REQ.map((r,i)=>[r.t,G.slots?G.slots[i].map(k=>ITEMS[k].t):[]]),want:24000,min:18000,ask:"房東可以因為壁癌扣押金嗎？我該先調解還是直接提告？"};
+ cardDraw();
+}
+const fld=(id,lab,inner)=>`<div class="fld"><label for="${id}">${lab}</label>${inner}</div>`;
+function cardDraw(){
+ const c=$("#cardbox");if(!c)return;
+ c.innerHTML=`<span class="tag">破關獎勵</span><h2>你的案情卡</h2>
+ <div class="fb" style="margin-bottom:12px">遊戲已經幫你填好範例，<b>每一格都可以改成你自己的情況</b>，改完按下方「複製案情卡」傳給律師。</div>
+ ${fld("cd-type","案件類型",`<input id="cd-type" value="${esc(CD.type)}">`)}
+ ${fld("cd-story","事件經過（寫事實：時間、人、做了什麼）",`<textarea id="cd-story" rows="4">${esc(CD.story)}</textarea>`)}
+ <div class="fld"><label>時間軸</label>${CD.tl.map((r,i)=>`<div class="row"><input class="d" data-i="${i}" data-f="0" value="${esc(r[0])}" aria-label="日期"><input data-i="${i}" data-f="1" value="${esc(r[1])}" aria-label="事件"><button class="x" data-del="tl" data-i="${i}" aria-label="刪除">×</button></div>`).join("")}
+  <button class="add" id="add-tl">＋ 新增一筆</button></div>
+ <div class="fld"><label>要件對照（來自要件拼圖）</label><ul class="reql">${CD.req.map(r=>`<li class="${r[1].length?'':'no'}"><b>${esc(r[0])}</b>：${r[1].length?esc(r[1].join("、")):'尚無證據'}</li>`).join("")}</ul></div>
+ <div class="fld"><label>證據清單（取消勾選代表不放進去）</label>${CD.ev.map((e,i)=>`<div class="row ck"><label><input type="checkbox" data-ev="${i}" ${e.on?'checked':''}> <input class="evt" data-evt="${i}" value="${esc(e.t)}" aria-label="證據名稱"></label><button class="x" data-del="ev" data-i="${i}" aria-label="刪除">×</button></div>`).join("")}
+  <button class="add" id="add-ev">＋ 新增證據</button></div>
+ <div class="two">${fld("cd-want","想拿回（元）",`<input id="cd-want" type="number" inputmode="numeric" value="${CD.want}">`)}${fld("cd-min","最低可接受（元）",`<input id="cd-min" type="number" inputmode="numeric" value="${CD.min}">`)}</div>
+ ${fld("cd-ask","想問律師的問題",`<textarea id="cd-ask" rows="3">${esc(CD.ask)}</textarea>`)}`;
+ const sync=()=>{CD.type=$("#cd-type").value;CD.story=$("#cd-story").value;CD.want=$("#cd-want").value;CD.min=$("#cd-min").value;CD.ask=$("#cd-ask").value;
+  c.querySelectorAll("[data-f]").forEach(e=>CD.tl[+e.dataset.i][+e.dataset.f]=e.value);
+  c.querySelectorAll("[data-ev]").forEach(e=>CD.ev[+e.dataset.ev].on=e.checked);
+  c.querySelectorAll("[data-evt]").forEach(e=>CD.ev[+e.dataset.evt].t=e.value)};
+ c.oninput=sync;c.onchange=sync;
+ c.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{sync();CD[b.dataset.del].splice(+b.dataset.i,1);cardDraw()});
+ $("#add-tl").onclick=()=>{sync();CD.tl.push(["",""]);cardDraw();const l=c.querySelectorAll(".d");l[l.length-1].focus()};
+ $("#add-ev").onclick=()=>{sync();CD.ev.push({t:"",on:true});cardDraw();const l=c.querySelectorAll(".evt");l[l.length-1].focus()};
+}
+function cardText(){
+ const n=v=>Number(v)?Number(v).toLocaleString()+" 元":"（未填）";
+ return `【案情卡】${CD.type}\n\n■ 事件經過\n${CD.story}\n\n■ 時間軸\n${CD.tl.filter(r=>r[0]||r[1]).map(r=>`・${r[0]} ${r[1]}`).join("\n")}\n\n■ 要件對照\n${CD.req.map(r=>`・${r[0]}：${r[1].join("、")||"尚無證據"}`).join("\n")}\n\n■ 證據\n${CD.ev.filter(e=>e.on&&e.t).map(e=>`・${e.t}`).join("\n")||"（無）"}\n\n■ 訴求\n希望拿回 ${n(CD.want)}，最低可接受 ${n(CD.min)}\n\n■ 想問律師\n${CD.ask}`;
+}
+function draw(){hud();({intro,room,channel,wait,consult,puzzle,route,end})[G.ph]()}
+reset();draw();
+}
+</script>
+</body>
+</html>
