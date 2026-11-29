@@ -159,3 +159,4 @@ body.map-page{margin:0;overflow:hidden;background:#1B2622;color:var(--ink);user-
 .fab-btns{display:flex;gap:8px;margin-top:4px}
 .fab-btns .cta,.fab-btns .ghost-btn{flex:1;min-height:44px;display:grid;place-items:center;text-decoration:none;text-align:center}
 @media (max-width:600px){.fab{width:56px;height:56px;right:12px;font-size:10px}.fab i{font-size:20px}.fabcard{right:12px;bottom:calc(168px + env(safe-area-inset-bottom))}}
+.fabcard .fab-alt{font-size:13px;line-height:20px;color:var(--mute)}.fabcard .fab-alt a{color:var(--brand);font-weight:600}

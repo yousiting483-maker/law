@@ -407,7 +407,8 @@ function cardDraw(){
  <div class="two">${fld("cd-want","想拿回（元）",`<input id="cd-want" type="number" inputmode="numeric" value="${CD.want}">`)}${fld("cd-min","最低可接受（元）",`<input id="cd-min" type="number" inputmode="numeric" value="${CD.min}">`)}</div>
  ${fld("cd-ask","想問律師的問題",`<textarea id="cd-ask" rows="3">${esc(CD.ask)}</textarea>`)}
  <div class="fld"><a class="btn ghost" href="https://claude.ai/artifact/UWo4vG2vcFZoqXMyfSxcaJ" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">用我的真實案件試試 →</a>
- <p class="mute" style="margin-top:8px">把你自己的事，整理成律師看得懂的簡報（需登入 Claude 帳號才能使用 AI）。</p></div>`;
+ <p class="mute" style="margin-top:8px">把你自己的事，整理成律師看得懂的簡報（需登入 Claude 帳號才能使用 AI）。</p>
+ <p class="mute" style="margin-top:6px">沒有 Claude 帳號，或打不開？<a href="https://partyrock.aws/u/mmmeello/6mzOSAjFzwwQ/" target="_blank" rel="noopener">改用備用版（用 Google 帳號登入）</a></p></div>`;
  const sync=()=>{CD.type=$("#cd-type").value;CD.story=$("#cd-story").value;CD.want=$("#cd-want").value;CD.min=$("#cd-min").value;CD.ask=$("#cd-ask").value;
   c.querySelectorAll("[data-f]").forEach(e=>CD.tl[+e.dataset.i][+e.dataset.f]=e.value);
   c.querySelectorAll("[data-ev]").forEach(e=>CD.ev[+e.dataset.ev].on=e.checked);
