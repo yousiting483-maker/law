@@ -557,6 +557,7 @@ function title() {
       ${s && s.step > 0 ? `<button class="cta" id="tt-cont"><span>繼續・DAY ${String(s.day).padStart(2, "0")}</span>${IC("arrow-right")}</button><button class="ghost-btn" id="tt-new">重新開始</button>`
         : `<button class="cta" id="tt-new"><span>開始遊戲</span>${IC("arrow-right")}</button>`}
     </div>
+    <p class="tt-alt"><a href="https://claude.ai/artifact/UWo4vG2vcFZoqXMyfSxcaJ" target="_blank" rel="noopener">不想玩遊戲？直接整理我的案件 →</a><br><small>建議先玩遊戲，會更知道要準備哪些證據。</small></p>
     <p class="tt-foot">約 15 分鐘・電腦與手機都能玩・示範用的虛構案例，不構成法律意見</p></div>`;
   const begin = () => { const el = $("#title"); el.inert = true; el.classList.add("gone"); setTimeout(() => el.remove(), 700); map.money(ST.money); enterStep(); };
   $("#tt-new").onclick = () => { clearSave(); ST = fresh(); save(); begin(); };

@@ -182,3 +182,6 @@
   .tt-card{padding:16px 24px}.tt-card h1{font-size:40px;margin:8px 0}
   .tt-btns,.tt-foot{margin-top:12px}
 }
+
+.tt-alt{margin:12px 0 0;text-align:center;font-size:14px;line-height:22px;color:var(--mute)}
+.tt-alt a{color:var(--brand);font-weight:600}
