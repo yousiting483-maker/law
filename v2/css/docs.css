@@ -1,0 +1,134 @@
+/* ===== 擬真證據文件（原始寬度 240px，縮圖時用 --s 等比縮小） ===== */
+.doc{position:relative;width:240px;background:#fff;color:#1d2421;border-radius:12px;font:400 12px/16px var(--sans);overflow:hidden;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.doc p{margin:0}
+
+/* LINE 對話 */
+.d-chat{background:#9DB3D3}
+.dc-top{display:flex;align-items:center;gap:4px;padding:8px 12px;background:#26343C;color:#fff;font-weight:600}
+.dc-top small{margin-left:auto;font-weight:400;opacity:.7;font-size:10px}
+.dc-body{display:grid;gap:8px;padding:8px}
+.dc-day{justify-self:center;padding:2px 8px;border-radius:9999px;background:rgba(21,33,29,.2);color:#fff;font-size:10px;line-height:14px}
+.dc-m{display:flex;align-items:flex-end;gap:4px}
+.dc-m.me{flex-direction:row-reverse}
+.dc-av{flex:none;align-self:flex-start;display:grid;place-items:center;width:20px;height:20px;border-radius:9999px;background:#E9D6AE;color:#5B4636;font-style:normal;font-size:10px;font-weight:600}
+.dc-c b{display:block;margin-bottom:2px;font-size:10px;line-height:12px;font-weight:500;color:#fff}
+.dc-c p{max-width:150px;padding:4px 8px;border-radius:12px;background:#fff}
+.dc-m.me .dc-c p{background:#8EDB5A}
+.dc-ph{display:grid;place-items:center;width:72px;height:48px;border-radius:8px;background:#B9C9B2;color:#fff;font-size:20px}
+.dc-m time{flex:none;font-size:9px;line-height:11px;color:rgba(21,33,29,.55);text-align:right}
+.dc-crop{position:absolute;right:8px;top:40px;padding:2px 8px;border-radius:4px;background:var(--warn);color:#fff;font-size:10px;line-height:14px;font-weight:600}
+
+/* 打卡紀錄 */
+.d-punch{padding:12px;background:#FBF8EE;font-family:var(--mono)}
+.dp-h b{display:block;font:600 13px/18px var(--sans)}
+.dp-h span{font:400 10px/14px var(--sans);color:#69726E}
+.d-punch table{width:100%;margin-top:8px;border-collapse:collapse;font-size:11px;line-height:16px}
+.d-punch th{font:500 10px/14px var(--sans);color:#69726E;text-align:left;border-bottom:1px solid #D9D0BF}
+.d-punch td{padding:2px 0;border-bottom:1px dashed #E2DACA}
+.dp-f{display:flex;justify-content:space-between;margin-top:8px;font:500 11px/16px var(--sans)}
+.dp-f b{color:var(--brand)}
+
+/* 網銀明細 */
+.d-bank{padding:12px}
+.db-h{display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #E6E1D6}
+.db-h>i{font-size:20px;color:#1F5C8F}
+.db-h b{display:block;font-size:12px;line-height:16px}
+.db-h span{font-size:10px;line-height:14px;color:#69726E}
+.db-r{display:grid;grid-template-columns:72px 1fr auto;gap:4px;padding:4px 0;border-bottom:1px solid #F1EDE4;font-size:11px;line-height:16px}
+.db-r span:first-child{font-family:var(--mono);color:#69726E}
+.db-r b{font-family:var(--mono);font-weight:500;color:var(--ok)}
+.db-r.miss b,.db-r.out b{color:var(--red)}
+
+/* 手寫排班表 */
+.d-sheet{padding:12px;background:#FFFDF3;border-radius:4px}
+.ds-t{display:block;margin-bottom:8px;font-size:13px;line-height:18px;color:#2E3A6E}
+.ds-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ds-g i{font-style:normal;font-size:10px;line-height:14px;text-align:center;color:#69726E}
+.ds-g span{padding:2px 0;border:1px solid #E1DAC6;font-size:10px;line-height:14px;text-align:center;color:#2E3A6E}
+.ds-g span.me{border-color:var(--red);border-radius:9999px;color:var(--red);font-weight:600}
+
+/* 證詞 */
+.d-quote{padding:16px;background:#F6F3EB}
+.dq-m{display:block;height:20px;font:700 36px/36px var(--sans);color:var(--gold)}
+.d-quote p{font-size:14px;line-height:20px}
+.dq-f{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:8px;border-top:1px solid #E2DACA}
+.dq-f>i{font-size:24px;color:var(--brand)}
+.dq-f b{display:block;font-size:12px}
+.dq-f span{font-size:10px;color:#69726E}
+
+/* 社群貼文 */
+.d-post{padding:12px}
+.dpo-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dpo-site{padding:2px 8px;border-radius:4px;color:#fff;font-size:10px;line-height:14px;font-weight:600}
+.dpo-h small{font-size:10px;color:#69726E}
+.d-post b{display:block;font-size:13px;line-height:18px}
+.d-post p{margin-top:4px;color:#3B4743}
+.dpo-s{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:10px;color:var(--red)}
+
+/* 契約 */
+.d-contract{padding:16px;background:#FFFEF8}
+.dct-t{display:block;margin-bottom:8px;text-align:center;font-size:14px;letter-spacing:.2em}
+.d-contract p{margin-top:4px;font-size:11px;line-height:16px;color:#3B4743}
+.dct-s{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:#69726E}
+.dct-seal{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--red);border-radius:4px;color:var(--red);font-style:normal;font-weight:700;transform:rotate(-8deg)}
+
+/* 照片 */
+.d-photo{padding:8px 8px 12px}
+.dph-img{position:relative;display:grid;place-items:center;height:132px;border-radius:4px;background:var(--tone);color:rgba(255,255,255,.88);font-size:40px}
+.dph-img.grid{grid-template-columns:1fr 1fr;gap:2px;background:#fff}
+.dph-img.grid span{display:grid;place-items:center;height:100%;border-radius:2px;background:var(--tone);font-size:24px}
+.dph-rec{position:absolute;left:8px;top:8px;font:600 10px/14px var(--mono);font-style:normal;color:#FF6B5B}
+.dph-time{position:absolute;right:8px;bottom:8px;font:500 10px/14px var(--mono);font-style:normal;color:#FFD27A}
+.d-photo p{margin-top:8px;font-size:12px;line-height:16px}
+
+/* ===== 縮圖 ===== */
+.mini{position:relative;display:block;flex:none;width:var(--w);height:calc(var(--w) * .75);overflow:hidden;border-radius:8px;background:var(--paper2);box-shadow:0 0 0 1px var(--line)}
+.mini .doc{position:absolute;left:0;top:0;transform:scale(var(--s));transform-origin:top left;pointer-events:none;box-shadow:none}
+
+/* 背包裡的證據：可以點開放大 */
+button.ev{cursor:zoom-in;text-align:left;transition:transform .5s var(--ez),box-shadow .3s var(--ez)}
+button.ev:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
+button.ev:active{transform:scale(.98)}
+.ev .mini{margin-bottom:4px}
+
+/* 文件放大檢視 */
+.docview{display:grid;place-items:center;margin:16px 0;padding:24px 16px;border-radius:16px;background:var(--paper2);border:1px solid var(--line);max-height:60vh;overflow-y:auto}
+.docview .doc{width:min(320px,100%);box-shadow:var(--sh2);font-size:13px;line-height:18px}
+.docview .d-chat .dc-c p{max-width:200px}
+
+/* ===== 律師桌面與資料夾 ===== */
+.desk{padding:16px;background:#5E4A3A;box-shadow:inset 0 2px 16px rgba(0,0,0,.28)}
+.desk .lead-s{margin:0 0 24px;color:rgba(244,239,227,.86);font-size:14px;line-height:20px}
+.desk .lead-s b{color:var(--goldl)}
+.folder{position:relative;padding:16px 12px 12px;border-radius:4px 12px 12px 12px;background:#E9D6AE;box-shadow:0 12px 24px rgba(0,0,0,.28);transition:transform .6s var(--ez),opacity .6s var(--ez)}
+.folder::before{content:"案件資料";position:absolute;left:0;top:-20px;padding:2px 16px;border-radius:8px 8px 0 0;background:#E9D6AE;color:#7A5B2C;font-size:12px;line-height:18px;font-weight:600}
+.folder.away{transform:translateY(-64px) scale(.9);opacity:0}
+.pocket{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid rgba(94,74,58,.18);border-radius:8px;background:#F4E8CC;text-align:left;transition:box-shadow .3s var(--ez),background-color .3s var(--ez)}
+.pocket:first-child{margin-top:0}
+.pocket.tgt{box-shadow:0 0 0 2px var(--gold);background:#F8EED6}
+.pocket h4{display:flex;justify-content:space-between;margin:0;font-size:14px;line-height:20px;color:#4A3A2C}
+.pocket h4 small{font-size:12px;font-weight:500;color:#8A6A48}
+.pk-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pdoc,.pmiss{width:72px;font-size:10px;line-height:14px;color:#4A3A2C}
+.pdoc{display:block;padding:0;border:0;background:none;text-align:left}
+.pdoc .t{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmiss{display:grid;place-items:center;height:54px;padding:4px;border:1.5px dashed rgba(94,74,58,.4);border-radius:8px;background:none;color:#8A6A48;text-align:center}
+.pmiss:hover{background:rgba(94,74,58,.06)}
+.loose{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:12px 16px 4px;scrollbar-width:thin}
+.lc{flex:none;width:104px;padding:8px;border-radius:12px;background:rgba(252,251,247,.97);font-size:12px;line-height:16px;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .5s var(--ez),box-shadow .3s var(--ez)}
+.lc .pick{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.lc .mini{margin-bottom:8px}
+.lc.sel{transform:translateY(-8px);box-shadow:0 0 0 2px var(--goldl),0 12px 24px rgba(0,0,0,.3)}
+.lc.trap{background:#FBEFE3}
+.lc .zoom{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:0;border:0;background:none;color:var(--mute);font-size:12px;line-height:16px}
+.desk .empty-d{margin:16px 0 0;color:rgba(244,239,227,.7);font-size:14px;line-height:20px}
+
+/* 對話裡出示的文件（可點開放大） */
+.bdoc{display:block;padding:0;border:0;background:none;cursor:zoom-in;transition:transform .5s var(--ez)}
+.bdoc:active{transform:scale(.98)}
+.bub .mini{margin:4px 0 8px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.bdocs{display:flex;gap:4px;margin:4px 0 4px}
+.bdocs .mini{margin:0}
+
+/* 要件拼圖的證據卡縮圖 */
+.tcard .mini{border-radius:4px}

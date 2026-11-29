@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>法律闖關・小安的夏末</title>
+<meta name="description" content="大二生小安的 45 天：房東擅自進房、無薪加班、薪水被扣、押金被扣光。在城市地圖上過日子，學會留證據、找對管道，把錢要回來。">
+<meta name="theme-color" content="#123B35">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123B35'/%3E%3Cpath d='M32 14v34M20 48h24M18 22h28M18 22l-6 14h12zM46 22l-6 14h12z' stroke='%23D6B77F' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/map/city.webp">
+<script defer src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/docs.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="map-page">
+
+<!-- 城市地圖 -->
+<div id="map-ui" inert>
+<div class="viewport" id="viewport">
+  <div class="stage" id="stage">
+    <img id="mapimg" alt="小安住的城市街區地圖">
+    <div class="tod" id="tod" aria-hidden="true"><i class="warm"></i><i class="cool"></i><i class="glow"></i></div>
+    <div id="locs"></div>
+  </div>
+</div>
+<div class="vignette"></div>
+
+<div class="hud-c tl">
+  <div class="paper cal">
+    <div class="cal-date"><small id="calm">AUG</small><b id="cald">17</b></div>
+    <div class="cal-info">
+      <span class="eyebrow-s" id="calday">DAY 01 / 46</span>
+      <b id="calw">星期一</b>
+      <span class="sub"><i class="ph ph-sun" id="todi" aria-hidden="true"></i><span id="todl">白天</span></span>
+      <div class="trip"><i id="trip"></i><em id="tripdot"></em></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-c tr">
+  <div class="paper ledger"><span class="eyebrow-s">Balance · 存款</span><b class="amt"><small>NT$</small><span id="money">8,000</span><span class="delta" id="delta"></span></b></div>
+</div>
+
+<div class="hud-c bl">
+  <div class="paper profile">
+    <span class="oval" id="meav"></span>
+    <div><span class="eyebrow-s">Player · 主角</span><b>小安</b><small>大二・租屋族・飲料店工讀生</small>
+      <div class="obj"><span>TODAY</span><span id="goal"></span></div></div>
+  </div>
+</div>
+
+<div class="hud-c br">
+  <div class="paper legend"><span><i></i>生活地點</span><span><i class="h"></i>求助地點</span></div>
+</div>
+
+<div class="paper pickbar" id="pickbar" role="status" inert></div>
+<aside class="panel paper" id="panel" aria-live="polite" inert></aside>
+</div>
+<div class="daycut" id="daycut"></div>
+
+<!-- 案件視窗：蓋在地圖上的卷宗（引擎畫在這裡） -->
+<div class="casewin" id="casewin">
+  <div class="case-scroll">
+  <div class="case-sheet">
+    <header class="hud" id="hud"></header>
+    <main id="main" tabindex="-1"></main>
+    <p class="foot">示範用的虛構案例。費用、期間與結果為簡化的遊戲設定，實際以法院、勞工局與區公所公告為準，不構成法律意見。</p>
+  </div>
+  </div>
+  <div class="dock"><div id="dock"></div></div>
+  <div id="sheet"></div>
+</div>
+
+<!-- 事件對話、尾聲 -->
+<div class="scene-modal" id="scene" inert></div>
+<!-- 標題畫面 -->
+<div class="title" id="title"></div>
+
+<script type="module" src="js/story.js"></script>
+</body>
+</html>
